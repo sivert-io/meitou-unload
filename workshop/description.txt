@@ -1,0 +1,76 @@
+[h1]Unload[/h1]
+Empties everyone's bags into the right chests with one button.
+
+[b]Needs [url=https://github.com/VlcekM/MeitouClient]Meitou[/url][/b], the open-source Kenshi client. Tested on Meitou TODO.
+
+[hr][/hr]
+
+[h2]Install[/h2]
+[olist]
+[*]Get [url=https://github.com/VlcekM/MeitouClient]Meitou[/url] if you don't have it. This mod does nothing in normal Kenshi.
+[*]Subscribe here.
+[*]Turn on [b]Unload[/b] in the Meitou launcher's mod list.
+[*]Click [b]Main menu[/b] in the launcher and load your save from there. Don't use Continue the first time: it loads the mods your save was made with, so this one won't be on.
+[/olist]
+[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/launcher.jpg[/img]
+
+[hr][/hr]
+
+[h2]Features[/h2]
+[list]
+[*][b]TODO what it does.[/b] TODO one or two short sentences.
+[/list]
+
+[hr][/hr]
+
+[h2]How to use it[/h2]
+[h3]1. TODO first step[/h3]
+TODO say where to click, with the button name in [b]bold[/b].
+[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/TODO.png[/img]
+
+[hr][/hr]
+
+[h2]Good to know[/h2]
+[list]
+[*]TODO limits, and what to do before removing the mod.
+[/list]
+
+[hr][/hr]
+
+[h2]Something not working?[/h2]
+[list]
+[*]Check that the mod is on in the launcher, and that you started with [b]Main menu[/b], not Continue.
+[*]TODO the button or menu people won't find, and what it needs before it shows.
+[*]Still stuck? Leave a comment with your Meitou version and what you see. A screenshot helps a lot. You can also [url=https://github.com/sivert-io/meitou-unload/issues]report it on GitHub[/url].
+[/list]
+
+[hr][/hr]
+
+[h2]My other mods[/h2]
+Each mod works on its own. [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861093187]Get them all in one collection.[/url]
+
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914578][img]https://raw.githubusercontent.com/sivert-io/meitou-work-manager/main/images/banner.jpg[/img][/url]
+[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914578]Meitou Work Manager[/url][/b]: Puts everyone in your base on the job they're best at.
+
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914152][img]https://raw.githubusercontent.com/sivert-io/meitou-alt-overview/main/images/banner.jpg[/img][/url]
+[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914152]Meitou Alt Overview[/url][/b]: Hold Alt to see what every farm and machine is doing.
+
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914666][img]https://raw.githubusercontent.com/sivert-io/meitou-recruit/main/images/banner.jpg[/img][/url]
+[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914666]Meitou Recruit[/url][/b]: Pay people to join, or turn your prisoners into recruits.
+
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589227][img]https://raw.githubusercontent.com/sivert-io/meitou-item-finder/main/images/banner.jpg[/img][/url]
+[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589227]Meitou Item Finder[/url][/b]: Type a name, and every chest, machine and person that has it lights up.
+
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589337][img]https://raw.githubusercontent.com/sivert-io/meitou-alarm-bell/main/images/banner.jpg[/img][/url]
+[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589337]Meitou Alarm Bell[/url][/b]: Ring a bell when raiders come. Fighters take their posts, everyone else hides.
+
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589442][img]https://raw.githubusercontent.com/sivert-io/meitou-raid-warning/main/images/banner.jpg[/img][/url]
+[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589442]Meitou Raid Warning[/url][/b]: See who's coming to your base, how many they are and when they get there.
+
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589554][img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/banner.jpg[/img][/url]
+[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589554]Meitou Outfitter[/url][/b]: One click, and everyone puts on the best gear you own.
+
+[hr][/hr]
+
+Full guide and source: [url=https://github.com/sivert-io/meitou-unload]github.com/sivert-io/meitou-unload[/url]
+Unofficial. The Meitou team didn't make it and doesn't endorse it.

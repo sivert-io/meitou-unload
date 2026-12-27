@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DebugType>none</DebugType>
+    <AssemblyName>Unload</AssemblyName>
+    <!-- The mod uses parts of the game that are only reachable this way -->
+    <MeitouPublicized>true</MeitouPublicized>
+    <RootNamespace>Unload</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The oldest version the mod is made for -->
+    <PackageReference Include="Meitou.References" Version="0.51.0" />
+  </ItemGroup>
+</Project>

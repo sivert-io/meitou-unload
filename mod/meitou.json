@@ -1,0 +1,8 @@
+{
+  "id": "sivert.unload",
+  "version": "0.1.0",
+  "apiVersion": 9,
+  "gameVersion": ">=0.51.0",
+  "assemblies": ["Unload.dll"],
+  "entry": "Unload.UnloadMod"
+}

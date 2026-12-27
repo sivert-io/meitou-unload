@@ -1,0 +1,86 @@
+using System.Numerics;
+using Meitou.Data.Gameplay.Ai;
+using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Factions;
+using Meitou.Simulation.Locks;
+using Meitou.Simulation.Movement;
+using Meitou.Simulation.Player;
+using Meitou.Simulation.Production;
+
+// Sends your people somewhere and tells when they're there. It never pushes away an order the player gave, and it stops when the alarm bell rings.
+// The same file is in each mod that sends people around
+enum Walk { Going, There, Failed }
+
+sealed class Walker
+{
+    public const int StepTicks = 10;                // call Reach this often
+    const int MostTries = 6;
+    const int Patience = 30 * 120, Longest = 30 * 300;      // how long to wait for someone who's busy, and the most a walk may take
+    const float Arm = 45, StoppedArm = 90, Floor = 30;
+
+    int _tries, _waited, _spent;
+    Vector3 _sent;
+    bool _walking;
+    public string Why = "";     // for the test log
+
+    // Whether my Alarm Bell mod is there and rings: people have a place to be then
+    public static bool Alarm => AppDomain.CurrentDomain.GetData("sivert.alarmbell.ringing") is Func<bool> { } ringing && ringing();
+
+    public static bool Free(CharacterCold cold) =>
+        cold.Medical is not { Incapacitated: true } && cold.InSomething == HeldState.None && cold.Carrying.IsNone && cold.CarriedBy.IsNone && !cold.InCombat;
+
+    public static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new(a.X, a.Z), new(b.X, b.Z));
+
+    // The player's own people who can do things: no animals, slaves or prisoners
+    public static IEnumerable<(int Slot, CharacterId Id, CharacterCold Cold, Vector3 At)> People(World world)
+    {
+        var table = world.Characters;
+        for (int slot = 0; slot < table.HighWater; slot++)
+            if (table.Cold(slot) is { IsPlayer: true, DiedTick: < 0, IsImprisoned: false, Inventory: not null } cold && cold.Faction == world.Player.Faction
+                && !SquadRegistry.IsAnimal(cold) && cold.SlaveState == 0)
+                yield return (slot, table.IdOf(slot), cold, table.Next[slot].Position);
+    }
+
+    bool Ours(CharacterCold cold) => _walking && cold.OrderQueue.Front is { Row: TaskType.MoveCusOrdered } order && Vector3.Distance(order.Point, _sent) < 1;
+
+    public void Stop(World world, int slot, CharacterCold cold)
+    {
+        if (Ours(cold)) PlayerOrders.Stop(world, slot, cold);
+        _walking = false;
+    }
+
+    // storage: the building they need to reach into, null for a plain spot. carrying: they have somebody on their shoulder, which is fine
+    public Walk Reach(World world, int slot, CharacterCold cold, Vector3 to, string? storage = null, bool carrying = false, float arm = Arm)
+    {
+        var at = world.Characters.Next[slot].Position;
+        if ((_spent += StepTicks) > Longest) return Fail(world, slot, cold, "too long");
+        bool walking = Ours(cold);
+        bool able = Free(cold) || carrying && cold.Medical is not { Incapacitated: true } && cold.CarriedBy.IsNone && !cold.InCombat;
+        if (!able || !walking && cold.OrderQueue.Front is not null) return (_waited += StepTicks) > Patience ? Fail(world, slot, cold, "busy") : Walk.Going;
+
+        // A storage can stand on a floor the walking map doesn't have. The game knows where to stand for it, and when that's close enough
+        var production = storage is null ? null : world.SystemOf<ProductionSystem>();
+        if (production is not null) to = production.MachineGoal(world, storage!, at) ?? to;
+        float near = walking || _tries == 0 ? arm : MathF.Max(arm, StoppedArm);
+        if (production?.AtInventory(world, world.Characters.Next[slot], storage!) == true
+            || (production is null || !walking && _tries > 2) && MathF.Abs(at.Y - to.Y) < Floor && Flat(at, to) < near)
+        {
+            if (walking) PlayerOrders.Stop(world, slot, cold);
+            _walking = false;
+            return Walk.There;
+        }
+        if (walking && Flat(_sent, to) < 150) return Walk.Going;
+        if (!walking && _tries++ >= MostTries) return Fail(world, slot, cold, $"no way, {Flat(at, to):0} away, {at.Y - to.Y:0} up");
+        (_sent, _walking) = (to, true);
+        world.GiveOrder(world.Characters.IdOf(slot), TaskType.MoveCusOrdered, point: to);
+        return Walk.Going;
+    }
+
+    Walk Fail(World world, int slot, CharacterCold cold, string why)
+    {
+        Why = why;
+        Stop(world, slot, cold);
+        return Walk.Failed;
+    }
+}
