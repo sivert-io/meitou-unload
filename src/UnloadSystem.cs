@@ -76,6 +76,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
             switch (command)
             {
                 case GoCommand { What: Go.Stop }: Stop(world); break;
+                case GoCommand { What: Go.Refresh }: break;
                 case GoCommand go: Start(world, go.What); break;
                 case LockCommand { Chest: "" }: _locked.Clear(); break;
                 case LockCommand { On: true } on: _locked.Add(on.Chest); break;

@@ -35,7 +35,8 @@ public sealed class UnloadSettings
     public int Kits { get; set; } = 2;
 }
 
-public enum Go : byte { Stop, Unload, Tidy }
+// Refresh only counts again, for a window that is open while the game is paused
+public enum Go : byte { Stop, Unload, Tidy, Refresh }
 
 public sealed record GoCommand(Go What) : SimCommand, IPausedCommand;
 
@@ -49,7 +50,7 @@ sealed class GoCodec : ICommandCodec<GoCommand>
     public GoCommand Read(BinaryReader reader, long tick)
     {
         var what = (Go)reader.ReadByte();
-        if (what > Go.Tidy) throw new InvalidDataException("Unknown unload command.");
+        if (what > Go.Refresh) throw new InvalidDataException("Unknown unload command.");
         return new GoCommand(what) { Tick = tick };
     }
 }

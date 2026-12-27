@@ -11,6 +11,7 @@ sealed class UnloadWindow(ModContext context)
     const float Width = 440, Height = 270;
 
     bool _noWindow, _broken;
+    long _asked;
 
     public void Register()
     {
@@ -39,6 +40,12 @@ sealed class UnloadWindow(ModContext context)
         }
         UnloadSystem.Wanted = context.Interface.IsWindowOpen(Id);
         if (!UnloadSystem.Wanted) _broken = false;
+        // The simulation's own turns don't come while paused
+        if (UnloadSystem.Wanted && frame.Paused && Environment.TickCount64 - _asked > 500)
+        {
+            _asked = Environment.TickCount64;
+            Send(new GoCommand(Go.Refresh) { Tick = context.Tick });
+        }
     }
 
     void Send(SimCommand command) => context.Enqueue(command);
