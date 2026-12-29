@@ -8,10 +8,11 @@ namespace Unload;
 sealed class UnloadWindow(ModContext context)
 {
     const string Id = "unload";
-    const float Width = 440, Height = 270;
+    const float Width = 440, Height = 262;
 
     bool _noWindow, _broken;
     long _asked;
+    int _most;      // how much there was to do when it started, for the progress bar
 
     public void Register()
     {
@@ -74,42 +75,49 @@ sealed class UnloadWindow(ModContext context)
     void Draw(IMeitouCanvas c, UiRect r)
     {
         var view = UnloadSystem.Published;
-        float s = c.Scale, pad = 12 * s, x = r.X + pad, y = r.Y + pad * 0.5f, w = r.Width - 2 * pad, bw = 170 * s, bh = 30 * s;
+        float s = c.Scale, pad = 14 * s, x = r.X + pad, y = r.Y + pad * 0.7f, w = r.Width - 2 * pad, bw = 146 * s, bh = 32 * s;
         var t = c.Tokens;
+        _most = view.Doing != Go.Stop ? Math.Max(_most, Math.Max(view.Left, 1)) : 0;
         if (view.Doing != Go.Stop)
         {
-            if (c.Button("stop", new UiRect(x, y, bw, bh), "Stop", danger: true, tooltip: "Everyone keeps what they carry right now")) Send(new GoCommand(Go.Stop) { Tick = context.Tick });
-            c.Text(view.Doing == Go.Unload ? $"Emptying bags, {view.Left} left" : $"Tidying up, {view.Left} left", x + bw + 12 * s, y + 8 * s, 12, t.Main);
-            y += 2 * (bh + 8 * s);
+            c.Text(view.Doing == Go.Unload ? "Emptying the bags" : "Tidying up", x, y, 14, t.PaperLight);
+            c.Text($"{view.Left} of {_most} left", x, y + 19 * s, 12, t.GreyedBright);
+            if (c.Button("stop", new UiRect(x + w - bw, y + 1 * s, bw, bh), "Stop", danger: true, tooltip: "Everyone keeps what they carry right now")) Send(new GoCommand(Go.Stop) { Tick = context.Tick });
+            c.ProgressBar("progress", new UiRect(x, y + 54 * s, w, 10 * s), 1 - (float)view.Left / _most);
+            y += 92 * s;
         }
         else
         {
-            if (c.Button("unload", new UiRect(x, y, bw, bh), "Empty the bags", selected: view.Things > 0, disabled: view.Things == 0,
+            // What each button would do is written next to it, and the one people come for is the light one
+            var bags = new UiRect(x + w - bw, y + 1 * s, bw, bh);
+            c.Text("Bags", x, y, 14, t.PaperLight);
+            c.Text(view.Things == 0 ? "Nothing to put away" : $"{Count(view.Things, "thing", "things")} on {Count(view.People, "person", "people")}", x, y + 19 * s, 12, view.Things == 0 ? t.GreyedBright : t.Main);
+            if (c.PaperButton("unload", bags, "Empty the bags", disabled: view.Things == 0,
                 tooltip: "Everyone at home walks to the right chests and puts away what they carry. They keep what they wear, some food and first aid")) Send(new GoCommand(Go.Unload) { Tick = context.Tick });
-            c.Text(view.Things == 0 ? "Nothing to put away" : $"{Count(view.Things, "thing", "things")} on {Count(view.People, "person", "people")}", x + bw + 12 * s, y + 8 * s, 12, view.Things == 0 ? t.GreyedBright : t.Main);
-            y += bh + 8 * s;
-            if (c.Button("tidy", new UiRect(x, y, bw, bh), "Tidy up", disabled: view.Misplaced == 0,
+            y += 46 * s;
+            c.Text("Chests", x, y, 14, t.PaperLight);
+            c.Text(view.Misplaced == 0 ? "Everything is in the right chest" : $"{Count(view.Misplaced, "thing is", "things are")} in the wrong chest", x, y + 19 * s, 12, view.Misplaced == 0 ? t.GreyedBright : t.Main);
+            if (c.Button("tidy", new UiRect(bags.X, y + 1 * s, bw, bh), "Tidy up", disabled: view.Misplaced == 0,
                 tooltip: "Up to four people carry things between your chests, so the same items end up together")) Send(new GoCommand(Go.Tidy) { Tick = context.Tick });
-            c.Text(view.Misplaced == 0 ? "Everything is in the right chest" : $"{Count(view.Misplaced, "thing is", "things are")} in the wrong chest", x + bw + 12 * s, y + 8 * s, 12, view.Misplaced == 0 ? t.GreyedBright : t.Main);
-            y += bh + 8 * s;
+            y += 46 * s;
         }
         c.Rule(x, y, w, soft: true);
-        y += 10 * s;
+        y += 13 * s;
 
         if (view.Homeless.Count > 0)
         {
-            c.Text("No chest takes these", x, y, 11, t.BrassLight, true);
+            Look.Heading(c, "No chest takes these", x, y);
             y += 18 * s;
             y = Wrapped(c, string.Join(", ", view.Homeless), x, y, w, 3) + 10 * s;
         }
 
-        c.Text("Chests left alone", x, y, 11, t.BrassLight, true);
+        Look.Heading(c, "Chests left alone", x, y);
         y += 18 * s;
         if (view.Locked.Count == 0) Wrapped(c, "None. To keep a chest as it is, click it and press \"Unload: leave this alone\".", x, y, w, 2);
         else
         {
-            float after = Wrapped(c, string.Join(", ", view.Locked.GroupBy(l => l.Name).Select(g => g.Count() == 1 ? g.Key : $"{g.Key} x{g.Count()}")), x, y, w, 2);
-            if (c.Button("unlock", new UiRect(x, after + 6 * s, bw, 24 * s), "Use them all again")) Send(new LockCommand("", false) { Tick = context.Tick });
+            Wrapped(c, string.Join(", ", view.Locked.GroupBy(l => l.Name).Select(g => g.Count() == 1 ? g.Key : $"{g.Key} x{g.Count()}")), x, y, w, 2);
+            if (c.Button("unlock", new UiRect(x + w - bw, y - 24 * s, bw, 22 * s), "Use them all again")) Send(new LockCommand("", false) { Tick = context.Tick });
         }
     }
 
@@ -123,8 +131,8 @@ sealed class UnloadWindow(ModContext context)
         for (int i = 0; i < lines && words.Count > 0; i++)
         {
             string line = words.Dequeue();
-            if (i == lines - 1) line = c.FitText(string.Join(" ", words.Prepend(line)), w, 12);
-            else while (words.Count > 0 && c.MeasureText(line + " " + words.Peek(), 12) <= w) line += " " + words.Dequeue();
+            if (i == lines - 1) line = Look.Fit(c, string.Join(" ", words.Prepend(line)), w, 12);
+            else while (words.Count > 0 && Look.Measure(c, line + " " + words.Peek(), 12) <= w) line += " " + words.Dequeue();
             c.Text(line, x, y, 12, c.Tokens.Main);
             y += 17 * s;
         }

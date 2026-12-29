@@ -13,6 +13,7 @@ public sealed class UnloadMod : IMod
 
     public void Initialize(ModContext context)
     {
+        Look.Warm();
         context.AddSettings(Settings);
         context.RegisterCommand("unload.go", new GoCodec());
         context.RegisterCommand("unload.lock", new LockCodec());
