@@ -285,15 +285,15 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
     {
         var at = world.Characters.Next[slot].Position;
         var loads = errand.Tidy ? errand.Carry.Select(m => m.Item).Where(cold.Inventory!.All().Contains).ToList() : Loads(world, cold);
+        // Tidied things go where they belong, or anywhere they fit when that has filled up
+        Chest? Meant(ItemInstance item) => errand.Carry.Find(m => m.Item == item) is { } move && !errand.Bad.Contains(move.To) ? chests.Find(c => c.Site.Id == move.To && HasRoom(c, item)) : null;
         if (errand.Target is null)
         {
             Chest? next = null;
             var stuck = new List<string>();
             foreach (var item in loads)
             {
-                // Tidied things go where they belong, or anywhere they fit when that has filled up
-                var there = errand.Carry.Find(m => m.Item == item) is { } move && !errand.Bad.Contains(move.To) ? chests.Find(c => c.Site.Id == move.To && HasRoom(c, item)) : null;
-                there ??= Best(chests, at, item, errand.Bad)?.Chest;
+                var there = Meant(item) ?? Best(chests, at, item, errand.Bad)?.Chest;
                 if (there is null) stuck.Add(item.Name.Trim());
                 else if (next is null || Walker.Flat(there.Site.Position, at) < Walker.Flat(next.Site.Position, at)) next = there;
             }
@@ -321,8 +321,8 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
         int before = _moved;
         foreach (var item in loads)
         {
-            bool here = errand.Carry.Find(m => m.Item == item) is { } move && !errand.Bad.Contains(move.To) && chests.Exists(c => c.Site.Id == move.To)
-                ? move.To == chest.Site.Id
+            bool here = Meant(item) is { } meant
+                ? meant.Site.Id == chest.Site.Id
                 : Best(chests, at, item, errand.Bad) is { } best && Rank(chest, item) >= best.Rank;
             if (!here || !Shift(cold.Inventory!, item, chest.Storage, "main")) continue;
             errand.Carry.RemoveAll(m => m.Item == item);
@@ -336,7 +336,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
     }
 
     // Moves a whole stack, or as much of it as fits. True when all of it went
-    static bool Shift(Inventory from, ItemInstance item, Inventory to, string? section)
+    static bool Shift(Inventory from, ItemInstance item, Inventory to, string section)
     {
         var grid = from.Items.Contains(item) ? from : from.Items.Find(i => i.Contents?.Items.Contains(item) == true)?.Contents;
         if (grid is null) return false;
@@ -344,9 +344,36 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
         var (was, x, y, turned) = (item.Section, item.X, item.Y, item.Rotated);
         grid.Items.RemoveAt(at);
         (item.Section, item.Rotated) = ("main", false);
-        if (section is null ? to.Add(item) : to.AddTo(section, item)) return true;
+        if (to.AddTo(section, item)) return true;
         (item.Rotated, item.Section, item.X, item.Y) = (turned, was, x, y);
         grid.Items.Insert(Math.Min(at, grid.Items.Count), item);
+        return false;
+    }
+
+    // Takes a stack out of a chest, or as much of it as they have room for. True when they got all of it. A chest can hold more in one place than a bag,
+    // so it may end up as a few stacks. They're all kept apart from what this person already has, or nobody could tell later what has to go where
+    static bool Take(Inventory from, Move move, Inventory to, List<Move> taken)
+    {
+        var item = move.Item;
+        bool turned = item.Rotated;
+        item.Rotated = false;
+        foreach (var (grid, section) in new[] { (to, "main"), (InventoryCommands.FitsInBag(item) ? to.Backpack?.Contents : null, "backpack_content") })
+        {
+            if (grid is null) continue;
+            int limit = grid.LimitOf(item);
+            while (grid.FindCell(section, item.Width, item.Height, out int x, out int y))
+            {
+                bool all = item.Quantity <= limit;
+                var unit = all ? item : item.WithQuantity(limit);
+                if (all) from.Items.Remove(item);
+                else item.Quantity -= limit;
+                (unit.Section, unit.X, unit.Y) = (section, x, y);
+                grid.Items.Add(unit);
+                taken.Add(move with { Item = unit });
+                if (all) return true;
+            }
+        }
+        item.Rotated = turned;
         return false;
     }
 
@@ -414,8 +441,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
         foreach (var move in errand.Fetch)
         {
             if (!chest.Storage.Items.Contains(move.Item)) continue;     // used or taken meanwhile
-            if (Shift(chest.Storage, move.Item, cold.Inventory!, null)) errand.Carry.Add(move);
-            else if (errand.Carry.Count > 0) _moves.Add(move);          // full pockets: the rest on the next trip
+            if (!Take(chest.Storage, move, cold.Inventory!, errand.Carry) && errand.Carry.Count > 0) _moves.Add(move);     // full pockets: the rest on the next trip
         }
         errand.Fetch = [];
         _touched.Add(chest.Site.Id);
@@ -481,5 +507,6 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
         var v = Published;
         int all = Walker.People(world).Sum(p => p.Cold.Inventory!.All().Sum(i => i.Quantity)) + All(world).Sum(c => c.Storage.All().Sum(i => i.Quantity));
         File.AppendAllText(Path.Combine(folder, "test.txt"), $"at {at}: {v.Doing} {v.Things} things on {v.People}, {v.Misplaced} misplaced, {v.Left} left, {_moved} moved, {all} in all, no room: {string.Join(", ", v.Homeless)}\n");
+        File.AppendAllText(Path.Combine(folder, "test.txt"), "  bags: " + string.Join("; ", Walker.People(world).Select(p => $"{p.Cold.Name}: {string.Join(", ", p.Cold.Inventory!.All().Where(i => i.Section is "main" or "backpack_content").GroupBy(i => i.Name.Trim()).Select(g => $"{g.Key} {g.Sum(i => i.Quantity)}"))}")) + "\n");
     }
 }
