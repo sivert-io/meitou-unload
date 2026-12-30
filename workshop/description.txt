@@ -1,5 +1,5 @@
 [h1]Unload[/h1]
-[b]Early version.[/b] I've tested it in the game, but it hasn't been played much yet. If something is off, or you want it to work differently, leave a comment.
+[b]Early version.[/b] It's been tested in the game, but nobody has played with it for long yet. If something is off, or you want it to work differently, leave a comment.
 
 Home again, with seven full backpacks. Now you get to open every single bag, drag the iron to the iron and the food to the food, and find out which chest had the leather.
 
