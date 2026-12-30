@@ -2,14 +2,20 @@
 
 # Meitou Unload
 
-Empties everyone's bags into the right chests with one button.
+Everyone empties their bags into the right chests.
+
+> **Early version.** I've tested it in the game, but it hasn't been played much yet. If something is off, or you want it to work differently, [open an issue](https://github.com/sivert-io/meitou-unload/issues).
 
 | | |
 |---|---|
-| **Tested on** | Meitou TODO |
+| **Website** | [mods.sivert.io/unload](https://mods.sivert.io/unload) |
+| **Needs** | Meitou 0.51.0 or newer |
+| **Tested on** | Meitou 0.53.0 |
 | **License** | [PolyForm Noncommercial 1.0.0](LICENSE.md) |
 
 An unofficial community mod for [Meitou](https://github.com/VlcekM/MeitouClient), the open-source Kenshi client. The Meitou team didn't make it and doesn't endorse it.
+
+![How many things are in the bags, and how many are in the wrong chest](images/ul_1_window.jpg)
 
 ## Install
 
@@ -41,18 +47,37 @@ Needs the .NET 11 SDK. Run `.\build.ps1`. It builds the mod and copies it to Ken
 
 ## How to use it
 
-**1. TODO first step.** TODO say where to click.
+**1. Open the window.** Click **Mods** above the command dock in the bottom right, and then **Unload**.
 
-![TODO what the picture shows](images/TODO.png)
+![Unload in the Mods menu](images/ul_2_menu.jpg)
+
+**2. Empty the bags.** Click **Empty the bags**. Everyone who is home puts their things away and goes back to what they were doing. Click **Stop** if you need them for something else.
+
+![Emptying the bags, with a Stop button](images/ul_3_running.jpg)
+
+**3. Tidy up the chests.** Click **Tidy up** to move things that are in the wrong chest.
+
+**4. Keep a chest the way it is.** Do you have a chest with your own system? Click it and choose **Unload: leave this alone**. Nobody puts things in it or takes things out.
+
+![Unload: leave this alone on a chest](images/ul_4_chest.jpg)
 
 ## Good to know
 
-- TODO limits, and what to do before removing the mod.
+- Tidies the chests too. If your chests are already a mess, up to four people move things around so the same things end up in the same place.
+- Tells you what's missing. If you carry something that none of your chests take, it's on a list. Then you know what to build.
+- Leaves your shop alone. What you have for sale stays for sale.
+- Careful with the good stuff. Locked and unique items stay with whoever has them.
+- Stops for the alarm. If you have my Alarm Bell mod and ring it, everybody drops this and does what the bell says.
+- It needs the Meitou interface, not the classic one.
+- They keep what they wear, three things to eat and two of each kit. You can change that in the game's mod settings.
+- Only people who are home help out. Nobody walks across the map.
+- There's no key for it, but you can set one in the game's controls.
 
 ## Something not working?
 
 - Check that the mod is on in the launcher, and that you started with **Main menu**, not **Continue**.
-- TODO the button or menu people won't find, and what it needs before it shows.
+- Is something still in a bag? The chests for it may be full, or no chest takes it. The window tells you.
+- Does nothing happen? Check that the game isn't paused.
 - Still stuck? [Open an issue](https://github.com/sivert-io/meitou-unload/issues) with your Meitou version and what you see. A screenshot helps a lot.
 
 <details>
@@ -69,7 +94,7 @@ Needs the .NET 11 SDK. Run `.\build.ps1`. It builds the mod and copies it to Ken
 
 ## My other mods
 
-Each mod works on its own. [Get them all in one collection.](https://steamcommunity.com/sharedfiles/filedetails/?id=3861093187)
+Each mod works on its own. [Get them all in one collection.](https://steamcommunity.com/sharedfiles/filedetails/?id=3861093187) Or see them all at [mods.sivert.io](https://mods.sivert.io).
 
 [![Meitou Work Manager](https://raw.githubusercontent.com/sivert-io/meitou-work-manager/main/images/banner.jpg)](https://github.com/sivert-io/meitou-work-manager)
 

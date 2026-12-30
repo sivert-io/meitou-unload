@@ -1,7 +1,41 @@
 [h1]Unload[/h1]
-Empties everyone's bags into the right chests with one button.
+[b]Early version.[/b] I've tested it in the game, but it hasn't been played much yet. If something is off, or you want it to work differently, leave a comment.
 
-[b]Needs [url=https://github.com/VlcekM/MeitouClient]Meitou[/url][/b], the open-source Kenshi client. Tested on Meitou TODO.
+Home again, with seven full backpacks. Now you get to open every single bag, drag the iron to the iron and the food to the food, and find out which chest had the leather.
+
+With Unload you click [b]Empty the bags[/b], and everyone at home walks over and puts their things where they belong. They keep what they need.
+[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/ul_1_window.jpg[/img]
+
+[b]Needs [url=https://github.com/VlcekM/MeitouClient]Meitou[/url] 0.51.0 or newer[/b], the open-source Kenshi client. Tested on Meitou 0.53.0.
+
+[hr][/hr]
+
+[h2]Features[/h2]
+[list]
+[*][b]Tidies the chests too.[/b] If your chests are already a mess, up to four people move things around so the same things end up in the same place.
+[*][b]Tells you what's missing.[/b] If you carry something that none of your chests take, it's on a list. Then you know what to build.
+[*][b]Leaves your shop alone.[/b] What you have for sale stays for sale.
+[*][b]Careful with the good stuff.[/b] Locked and unique items stay with whoever has them.
+[*][b]Stops for the alarm.[/b] If you have my Alarm Bell mod and ring it, everybody drops this and does what the bell says.
+[/list]
+
+[hr][/hr]
+
+[h2]How to use it[/h2]
+[h3]1. Open the window[/h3]
+Click [b]Mods[/b] above the command dock in the bottom right, and then [b]Unload[/b].
+[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/ul_2_menu.jpg[/img]
+
+[h3]2. Empty the bags[/h3]
+Click [b]Empty the bags[/b]. Everyone who is home puts their things away and goes back to what they were doing. Click [b]Stop[/b] if you need them for something else.
+[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/ul_3_running.jpg[/img]
+
+[h3]3. Tidy up the chests[/h3]
+Click [b]Tidy up[/b] to move things that are in the wrong chest.
+
+[h3]4. Keep a chest the way it is[/h3]
+Do you have a chest with your own system? Click it and choose [b]Unload: leave this alone[/b]. Nobody puts things in it or takes things out.
+[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/ul_4_chest.jpg[/img]
 
 [hr][/hr]
 
@@ -16,23 +50,12 @@ Empties everyone's bags into the right chests with one button.
 
 [hr][/hr]
 
-[h2]Features[/h2]
-[list]
-[*][b]TODO what it does.[/b] TODO one or two short sentences.
-[/list]
-
-[hr][/hr]
-
-[h2]How to use it[/h2]
-[h3]1. TODO first step[/h3]
-TODO say where to click, with the button name in [b]bold[/b].
-[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/TODO.png[/img]
-
-[hr][/hr]
-
 [h2]Good to know[/h2]
 [list]
-[*]TODO limits, and what to do before removing the mod.
+[*]It needs the Meitou interface, not the classic one.
+[*]They keep what they wear, three things to eat and two of each kit. You can change that in the game's mod settings.
+[*]Only people who are home help out. Nobody walks across the map.
+[*]There's no key for it, but you can set one in the game's controls.
 [/list]
 
 [hr][/hr]
@@ -40,7 +63,8 @@ TODO say where to click, with the button name in [b]bold[/b].
 [h2]Something not working?[/h2]
 [list]
 [*]Check that the mod is on in the launcher, and that you started with [b]Main menu[/b], not Continue.
-[*]TODO the button or menu people won't find, and what it needs before it shows.
+[*]Is something still in a bag? The chests for it may be full, or no chest takes it. The window tells you.
+[*]Does nothing happen? Check that the game isn't paused.
 [*]Still stuck? Leave a comment with your Meitou version and what you see. A screenshot helps a lot. You can also [url=https://github.com/sivert-io/meitou-unload/issues]report it on GitHub[/url].
 [/list]
 
@@ -48,29 +72,18 @@ TODO say where to click, with the button name in [b]bold[/b].
 
 [h2]My other mods[/h2]
 Each mod works on its own. [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861093187]Get them all in one collection.[/url]
-
-[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914578][img]https://raw.githubusercontent.com/sivert-io/meitou-work-manager/main/images/banner.jpg[/img][/url]
-[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914578]Meitou Work Manager[/url][/b]: Puts everyone in your base on the job they're best at.
-
-[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914152][img]https://raw.githubusercontent.com/sivert-io/meitou-alt-overview/main/images/banner.jpg[/img][/url]
-[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914152]Meitou Alt Overview[/url][/b]: Hold Alt to see what every farm and machine is doing.
-
-[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914666][img]https://raw.githubusercontent.com/sivert-io/meitou-recruit/main/images/banner.jpg[/img][/url]
-[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914666]Meitou Recruit[/url][/b]: Pay people to join, or turn your prisoners into recruits.
-
-[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589227][img]https://raw.githubusercontent.com/sivert-io/meitou-item-finder/main/images/banner.jpg[/img][/url]
-[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589227]Meitou Item Finder[/url][/b]: Type a name, and every chest, machine and person that has it lights up.
-
-[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589337][img]https://raw.githubusercontent.com/sivert-io/meitou-alarm-bell/main/images/banner.jpg[/img][/url]
-[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589337]Meitou Alarm Bell[/url][/b]: Ring a bell when raiders come. Fighters take their posts, everyone else hides.
-
-[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589442][img]https://raw.githubusercontent.com/sivert-io/meitou-raid-warning/main/images/banner.jpg[/img][/url]
-[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589442]Meitou Raid Warning[/url][/b]: See who's coming to your base, how many they are and when they get there.
-
-[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589554][img]https://raw.githubusercontent.com/sivert-io/meitou-auto-equip/main/images/banner.jpg[/img][/url]
-[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589554]Meitou Auto Equip[/url][/b]: One click, and everyone puts on the best gear you own.
+[list]
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914578]Meitou Work Manager[/url][/b]: Puts everyone in your base on the job they're best at.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914152]Meitou Alt Overview[/url][/b]: Hold Alt to see what every farm and machine is doing.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859914666]Meitou Recruit[/url][/b]: Pay people to join, or turn your prisoners into recruits.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589227]Meitou Item Finder[/url][/b]: Type a name, and every chest, machine and person that has it lights up.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589337]Meitou Alarm Bell[/url][/b]: Ring a bell when raiders come. Fighters take their posts, everyone else hides.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589442]Meitou Raid Warning[/url][/b]: See who's coming to your base, how many they are and when they get there.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863589554]Meitou Auto Equip[/url][/b]: One click, and everyone puts on the best gear you own.
+[/list]
 
 [hr][/hr]
 
-Full guide and source: [url=https://github.com/sivert-io/meitou-unload]github.com/sivert-io/meitou-unload[/url]
+Guide with pictures: [url=https://mods.sivert.io/unload]mods.sivert.io/unload[/url]
+Source: [url=https://github.com/sivert-io/meitou-unload]github.com/sivert-io/meitou-unload[/url]
 Unofficial. The Meitou team didn't make it and doesn't endorse it.
