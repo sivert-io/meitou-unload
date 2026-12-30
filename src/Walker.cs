@@ -34,13 +34,21 @@ sealed class Walker
 
     public static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new(a.X, a.Z), new(b.X, b.Z));
 
+    // Squads that run themselves, like the townspeople in the Fiefdom mod, get their orders from whoever runs them
+    public static bool Led(World world, CharacterCold cold) => world.Squads.Find(cold.SquadId) is not { Independent: true };
+
+    // Everyone in those squads, for the menus. The game's menus can't look it up
+    public static volatile IReadOnlySet<CharacterId> OnTheirOwn = new HashSet<CharacterId>();
+
+    public static void Note(World world) => OnTheirOwn = world.Squads.All.Where(s => s.Independent && s.Faction == world.Player.Faction).SelectMany(s => s.Members).ToHashSet();
+
     // The player's own people who can do things: no animals, slaves or prisoners
     public static IEnumerable<(int Slot, CharacterId Id, CharacterCold Cold, Vector3 At)> People(World world)
     {
         var table = world.Characters;
         for (int slot = 0; slot < table.HighWater; slot++)
             if (table.Cold(slot) is { IsPlayer: true, DiedTick: < 0, IsImprisoned: false, Inventory: not null } cold && cold.Faction == world.Player.Faction
-                && !SquadRegistry.IsAnimal(cold) && cold.SlaveState == 0)
+                && !SquadRegistry.IsAnimal(cold) && cold.SlaveState == 0 && Led(world, cold))
                 yield return (slot, table.IdOf(slot), cold, table.Next[slot].Position);
     }
 
