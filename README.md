@@ -19,7 +19,7 @@ An unofficial community mod for [Meitou](https://github.com/VlcekM/MeitouClient)
 
 ## Install
 
-1. [Subscribe on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=__WORKSHOP_ID__).
+1. [Subscribe on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3866558793).
 2. Enable **Unload** in the Meitou launcher's mod list.
 3. Click **Main menu** in the launcher and load your save from there. Don't use **Continue** the first time. It loads the mods your save was made with, so this one won't be on.
 
