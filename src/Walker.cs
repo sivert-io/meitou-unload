@@ -19,8 +19,10 @@ sealed class Walker
     const int Patience = 30 * 120, Longest = 30 * 300;      // how long to wait for someone who's busy, and the most a walk may take
     const float Arm = 45, StoppedArm = 90, Floor = 30;
 
-    int _tries, _waited, _spent;
-    Vector3 _sent;
+    const int Stuck = 30 * 15;          // standing still this long on the way: they walked into something, so they try again from here
+
+    int _tries, _waited, _spent, _still;
+    Vector3 _sent, _was;
     bool _walking;
     public string Why = "";     // for the test log
 
@@ -69,6 +71,12 @@ sealed class Walker
             if (walking) PlayerOrders.Stop(world, slot, cold);
             _walking = false;
             return Walk.There;
+        }
+        if (!walking || Vector3.Distance(at, _was) > 15) (_was, _still) = (at, 0);
+        if (walking && (_still += StepTicks) > Stuck)
+        {
+            Stop(world, slot, cold);
+            (walking, _still) = (false, 0);
         }
         if (walking && Flat(_sent, to) < 150) return Walk.Going;
         if (!walking && _tries++ >= MostTries) return Fail(world, slot, cold, $"no way, {Flat(at, to):0} away, {at.Y - to.Y:0} up");
