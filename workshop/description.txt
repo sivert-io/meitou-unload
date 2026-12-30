@@ -1,82 +1,55 @@
 [h1]Unload[/h1]
-[b]Early Alpha.[/b] It's been tested in the game, but nobody has played with it for long yet. If something is off, or you want it to work differently, leave a comment.
+[b]Early Alpha.[/b] If something is off, or you want it to work differently, leave a comment.
 
-Home again, with seven full backpacks. Now you get to open every single bag, drag the iron to the iron and the food to the food, and find out which chest had the leather.
+Home again, with seven full backpacks. Now you get to open every single bag and find out which chest had the leather.
 
-With Unload you click [b]Empty the bags[/b], and everyone at home walks over and puts their things where they belong. They keep what they need.
-[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/ul_1_window.jpg[/img]
+With Unload you click [b]Empty the bags[/b], and everyone at home puts their things where they belong. They keep what they need.
 
 [b]Needs [url=https://github.com/VlcekM/MeitouClient]Meitou[/url] 0.51.0 or newer[/b], the open-source Kenshi client. Tested on Meitou 0.59.2.
 
+[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/ul_1_window.jpg[/img]
+
+[b]For more details, pictures and help, visit [url=https://mods.sivert.io/unload]mods.sivert.io/unload[/url][/b]
+
 [hr][/hr]
 
-[h2]Features[/h2]
+[h2]What it does[/h2]
 [list]
-[*][b]Tidies the chests too.[/b] If your chests are already a mess, up to four people move things around so the same things end up in the same place.
-[*][b]Tells you what's missing.[/b] If you carry something that none of your chests take, it's on a list. Then you know what to build.
-[*][b]Leaves your shop alone.[/b] What you have for sale stays for sale.
+[*][b]Tidies the chests too.[/b] Up to four people move things around so the same things end up in the same place.
+[*][b]Tells you what's missing.[/b] If none of your chests take something, it's on a list.
 [*][b]Careful with the good stuff.[/b] Locked and unique items stay with whoever has them.
-[*][b]Stops for the alarm.[/b] If you have my Alarm Bell mod and ring it, everybody drops this and does what the bell says.
+[*][b]Leaves a chest alone if you say so.[/b] Click it and choose [b]Unload: leave this alone[/b].
 [/list]
 
+[h2]How to start[/h2]
+Click [b]Mods[/b] above the command dock in the bottom right and pick [b]Unload[/b].
+
+It needs the Meitou interface, not the classic one.
+
 [hr][/hr]
 
-[h2]How to use it[/h2]
-[h3]1. Open the window[/h3]
-Click [b]Mods[/b] above the command dock in the bottom right, and then [b]Unload[/b].
-[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/ul_2_menu.jpg[/img]
-
-[h3]2. Empty the bags[/h3]
-Click [b]Empty the bags[/b]. Everyone who is home puts their things away and goes back to what they were doing. Click [b]Stop[/b] if you need them for something else.
-[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/ul_3_running.jpg[/img]
-
-[h3]3. Tidy up the chests[/h3]
-Click [b]Tidy up[/b] to move things that are in the wrong chest.
-
-[h3]4. Keep a chest the way it is[/h3]
-Do you have a chest with your own system? Click it and choose [b]Unload: leave this alone[/b]. Nobody puts things in it or takes things out.
-[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/ul_4_chest.jpg[/img]
+[h2]Works with[/h2]
+[list]
+[*][b]My other mods:[/b] all twelve work together. Each one works on its own too.
+[*][b]Fiefdom:[/b] nothing goes in a disposal box. Your town stock only gets something when none of your own chests take it, and Tidy up stays out of it.
+[*][b]Meitou Shop:[/b] what you have for sale stays for sale.
+[*][b]Meitou Alarm Bell:[/b] everyone drops this when the bell rings.
+[/list]
+Tested with Fiefdom 1.1.1. Does something clash with another mod? Tell me in a comment, and I'll look at it.
 
 [hr][/hr]
 
 [h2]Install[/h2]
 [olist]
 [*]Get [url=https://github.com/VlcekM/MeitouClient]Meitou[/url] if you don't have it. This mod does nothing in normal Kenshi.
-[*]Subscribe here.
-[*]Turn on [b]Unload[/b] in the Meitou launcher's mod list.
-[*]Click [b]Main menu[/b] in the launcher and load your save from there. Don't use Continue the first time: it loads the mods your save was made with, so this one won't be on.
+[*]Subscribe here, and turn on [b]Unload[/b] in the Meitou launcher's mod list.
+[*]Click [b]Main menu[/b] in the launcher and load your save from there. Don't use Continue the first time, or the mod won't be on.
 [/olist]
-[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/launcher.jpg[/img]
+
+Still not working? Look at [url=https://mods.sivert.io/unload]the mod's page[/url], or leave a comment with your Meitou version and what you see.
 
 [hr][/hr]
-
-[h2]Good to know[/h2]
-[list]
-[*]It needs the Meitou interface, not the classic one.
-[*]They keep what they wear, three things to eat and two of each kit. You can change that in the game's mod settings.
-[*]Only people who are home help out. Nobody walks across the map.
-[*]There's no key for it, but you can set one in the game's controls.
-[/list]
-
-[hr][/hr]
-
-[h2]Something not working?[/h2]
-[list]
-[*]Check that the mod is on in the launcher, and that you started with [b]Main menu[/b], not Continue.
-[*]Is something still in a bag? The chests for it may be full, or no chest takes it. The window tells you.
-[*]Does nothing happen? Check that the game isn't paused.
-[*]Still stuck? Leave a comment with your Meitou version and what you see. A screenshot helps a lot. You can also [url=https://github.com/sivert-io/meitou-unload/issues]report it on GitHub[/url].
-[/list]
-
-[hr][/hr]
-
-[h2]My other mods[/h2]
-Each mod works on its own. [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861093187]See them all in one collection.[/url]
 
 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861093187][img]https://raw.githubusercontent.com/sivert-io/meitou-work-manager/main/images/collection.jpg[/img][/url]
-
-[hr][/hr]
-
-Guide with pictures: [url=https://mods.sivert.io/unload]mods.sivert.io/unload[/url]
-Source: [url=https://github.com/sivert-io/meitou-unload]github.com/sivert-io/meitou-unload[/url]
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861093187]All my mods in one collection[/url] - [url=https://github.com/sivert-io/meitou-unload]Source code[/url]
 Unofficial. The Meitou team didn't make it and doesn't endorse it.

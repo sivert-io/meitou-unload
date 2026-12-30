@@ -72,6 +72,7 @@ Needs the .NET 11 SDK. Run `.\build.ps1`. It builds the mod and copies it to Ken
 - They keep what they wear, three things to eat and two of each kit. You can change that in the game's mod settings.
 - Only people who are home help out. Nobody walks across the map.
 - There's no key for it, but you can set one in the game's controls.
+- Works with the Fiefdom mod. Nothing goes in a disposal box, and your town stock only gets something when none of your own chests take it.
 
 ## Something not working?
 

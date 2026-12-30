@@ -116,7 +116,13 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
     }
 
     // What's for sale in a shop stays there, and nothing gets added to it
-    List<Chest> Open(World world) => [.. All(world).Where(c => !_locked.Contains(c.Site.Id) && !c.Machine.ShopStock)];
+    List<Chest> Open(World world)
+    {
+        (_town, var burning) = (Town.Stock(world), Town.Burning(world));
+        return [.. All(world).Where(c => !_locked.Contains(c.Site.Id) && !c.Machine.ShopStock && !burning.Contains(c.Site.Id))];
+    }
+
+    HashSet<string> _town = [];     // the town stock of the Fiefdom mod. Your things go there only when none of your own chests take them
 
     static bool Close(Vector3 a, Vector3 b) => Walker.Flat(a, b) < Near;
 
@@ -148,7 +154,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
         _ => item.Record,
     };
 
-    static (Chest Chest, int Rank)? Best(List<Chest> chests, Vector3 at, ItemInstance item, HashSet<string> bad)
+    (Chest Chest, int Rank)? Best(List<Chest> chests, Vector3 at, ItemInstance item, HashSet<string> bad)
     {
         (Chest, int)? best = null;
         float most = float.MinValue;
@@ -157,7 +163,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
             if (bad.Contains(chest.Site.Id) || !Close(chest.Site.Position, at)) continue;
             int rank = Rank(chest, item);
             if (rank < 0) continue;
-            float score = rank * 10000 - Walker.Flat(chest.Site.Position, at);
+            float score = rank * 10000 - Walker.Flat(chest.Site.Position, at) - (_town.Contains(chest.Site.Id) ? 100000 : 0);
             if (score > most) (best, most) = ((chest, rank), score);
         }
         return best;
@@ -384,10 +390,12 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
 
     // ---- Tidying up
 
-    static List<Move> Misplaced(List<Chest> chests)
+    List<Move> Misplaced(List<Chest> chests)
     {
         var moves = new List<Move>();
         var loose = new List<(ItemInstance Item, Chest From)>();
+        // Between the town's boxes and yours nothing gets moved, so the townspeople only have what you gave them
+        chests = [.. chests.Where(c => !_town.Contains(c.Site.Id))];
         foreach (var chest in chests)
         {
             if (chest.Machine.Data.StorageLimit.Count > 0 || chest.Machine.Data.IsStorageBuilding) continue;     // it's where it belongs
