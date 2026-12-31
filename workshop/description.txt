@@ -7,8 +7,6 @@ With Unload you click [b]Empty the bags[/b], and everyone at home puts their thi
 
 [b]Needs [url=https://github.com/VlcekM/MeitouClient]Meitou[/url] 0.51.0 or newer[/b], the open-source Kenshi client. Tested on Meitou 0.59.2.
 
-[img]https://raw.githubusercontent.com/sivert-io/meitou-unload/main/images/ul_1_window.jpg[/img]
-
 [url=https://mods.sivert.io/unload][img]https://raw.githubusercontent.com/sivert-io/meitou-work-manager/main/images/guide.jpg[/img][/url]
 [b]For more details, pictures and help, visit [url=https://mods.sivert.io/unload]mods.sivert.io/unload[/url][/b]
 
