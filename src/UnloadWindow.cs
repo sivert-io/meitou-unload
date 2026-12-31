@@ -42,7 +42,7 @@ sealed class UnloadWindow(ModContext context)
         UnloadSystem.Wanted = context.Interface.IsWindowOpen(Id);
         if (!UnloadSystem.Wanted) _broken = false;
         // The simulation's own turns don't come while paused
-        if (UnloadSystem.Wanted && frame.Paused && Environment.TickCount64 - _asked > 500)
+        if (UnloadSystem.Wanted && Coop.Due(frame.Paused, _asked, 500))
         {
             _asked = Environment.TickCount64;
             Send(new GoCommand(Go.Refresh) { Tick = context.Tick });

@@ -12,7 +12,7 @@ using Meitou.Simulation.Production;
 namespace Unload;
 
 // Sends people to the chests with what they carry. Each move happens in one go when they stand there, so nothing can get lost on the way
-sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSystem, IModSaveData, IWorldReady, IPausedCommandHandler
+sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSystem, IModSaveData, IWorldReady, IPausedCommandHandler, ISnapshotSource
 {
     const float Near = 2500;                // a chest further away than this isn't home
     const int Tidiers = 4, Load = 14;       // how many people tidy up, and how many things each takes at once
@@ -50,6 +50,11 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
     int _moved, _rounds, _last;     // tidying goes a few rounds. _last: how much was in the wrong chest at the start of this one
     long _next;
 
+    object? ISnapshotSource.Publish(World world) => Coop<(UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked)>.Send((Published, Chests, LockedChests));
+
+    // On a player's side of a shared game
+    internal static void Receive(WorldSnapshot snapshot) => Coop<(UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked)>.Receive(snapshot, got => (Published, Chests, LockedChests) = got);
+
     public void Ready(World world, bool fromSave)
     {
         if (!fromSave) _locked.Clear();
@@ -76,7 +81,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
             switch (command)
             {
                 case GoCommand { What: Go.Stop }: Stop(world); break;
-                case GoCommand { What: Go.Refresh }: break;
+                case GoCommand { What: Go.Refresh }: Coop.Ask(world); break;
                 case GoCommand go: Start(world, go.What); break;
                 case LockCommand { Chest: "" }: _locked.Clear(); break;
                 case LockCommand { On: true } on: _locked.Add(on.Chest); break;
@@ -103,7 +108,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
             else if (world.Tick % Walker.StepTicks == 0) Work(world);
         }
         if (world.Tick % 60 == 0) Chests = All(world).Select(c => c.Site.Id).ToHashSet();
-        if (Wanted && Environment.TickCount64 >= _next) Publish(world);
+        if ((Wanted || Coop.Asked) && Environment.TickCount64 >= _next) Publish(world);
     }
 
     // ---- Chests
