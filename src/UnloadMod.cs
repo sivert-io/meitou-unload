@@ -18,7 +18,11 @@ public sealed class UnloadMod : IMod
         context.RegisterCommand("unload.go", new GoCodec());
         context.RegisterCommand("unload.lock", new LockCodec());
         context.RegisterSnapshotExtra("unload.view", new SharedCodec<(UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked)>());
-        context.AddSystem("unload", build => new UnloadSystem(build.Find<PopulationSystem>(), context.Folder), SystemAnchor.End);
+        context.AddSystem("unload", build =>
+        {
+            var population = build.Find<PopulationSystem>();
+            return new UnloadClans(() => new UnloadSystem(population, context.Folder));
+        }, SystemAnchor.End);
         context.AddFrame(frame => UnloadSystem.Receive(frame.Snapshot));
         var window = new UnloadWindow(context);
         window.Register();

@@ -11,8 +11,14 @@ using Meitou.Simulation.Production;
 
 namespace Unload;
 
+// One simulation side for each clan
+sealed class UnloadClans(Func<UnloadSystem> make) : PerClan<(UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked)>(make), IModSaveData, IPausedCommandHandler
+{
+    protected override object Send(List<(int Clan, (UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked) View)> all) => Coop<(UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked)>.Send(all);
+}
+
 // Sends people to the chests with what they carry. Each move happens in one go when they stand there, so nothing can get lost on the way
-sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSystem, IModSaveData, IWorldReady, IPausedCommandHandler, ISnapshotSource
+sealed class UnloadSystem(PopulationSystem? population, string folder) : IModSaveData, IClanBrain<(UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked)>
 {
     const float Near = 2500;                // a chest further away than this isn't home
     const int Tidiers = 4, Load = 14;       // how many people tidy up, and how many things each takes at once
@@ -50,10 +56,20 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
     int _moved, _rounds, _last;     // tidying goes a few rounds. _last: how much was in the wrong chest at the start of this one
     long _next;
 
-    object? ISnapshotSource.Publish(World world) => Coop<(UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked)>.Send((Published, Chests, LockedChests));
+    public (UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked) Shown => (Published, Chests, LockedChests);
+
+    object IClanBrain<(UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked)>.Blank => ((UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked))(UnloadView.Empty, new HashSet<string>(), new HashSet<string>());
+
+    object IClanBrain<(UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked)>.Screen
+    {
+        get => Shown;
+        set => Put(((UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked))value);
+    }
 
     // On a player's side of a shared game
-    internal static void Receive(WorldSnapshot snapshot) => Coop<(UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked)>.Receive(snapshot, got => (Published, Chests, LockedChests) = got);
+    internal static void Receive(WorldSnapshot snapshot) => Coop<(UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked)>.Receive(snapshot, Put);
+
+    static void Put((UnloadView View, IReadOnlySet<string> Chests, IReadOnlySet<string> Locked) got) => (Published, Chests, LockedChests) = got;
 
     public void Ready(World world, bool fromSave)
     {
@@ -103,7 +119,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
             if (Walker.Alarm)
             {
                 Stop(world);
-                world.PostAll("Unload: stopped because the alarm bell rings.");
+                Clan.Post(world, "Unload: stopped because the alarm bell rings.");
             }
             else if (world.Tick % Walker.StepTicks == 0) Work(world);
         }
@@ -116,7 +132,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
     static IEnumerable<Chest> All(World world)
     {
         foreach (var machine in world.Machines.All)
-            if (machine is { Data.IsStorage: true, Storage: { } storage } && world.Buildings.Find(machine.Site) is { Complete: true, Destroyed: false } site && site.Owner == world.Player.Faction)
+            if (machine is { Data.IsStorage: true, Storage: { } storage } && world.Buildings.Find(machine.Site) is { Complete: true, Destroyed: false } site && site.Owner == Clan.Faction)
                 yield return new Chest(site, machine, storage);
     }
 
@@ -231,7 +247,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
         Stop(world);
         if (Walker.Alarm)
         {
-            world.PostAll("Unload: not while the alarm bell rings.");
+            Clan.Post(world, "Unload: not while the alarm bell rings.");
             return;
         }
         var chests = Open(world);
@@ -241,7 +257,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
                 if (chests.Exists(c => Close(c.Site.Position, p.At)) && Loads(world, p.Cold).Count > 0) _errands.Add(new Errand { Who = p.Id });
             if (_errands.Count == 0)
             {
-                world.PostAll("Unload: nobody at home has anything to put away.");
+                Clan.Post(world, "Unload: nobody at home has anything to put away.");
                 return;
             }
         }
@@ -251,7 +267,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
             if (_moves.Count == 0)
             {
                 foreach (var chest in chests) InventoryCommands.Arrange(chest.Storage);
-                world.PostAll("Unload: everything is in the right chest already.");
+                Clan.Post(world, "Unload: everything is in the right chest already.");
                 return;
             }
         }
@@ -287,7 +303,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : ITickSy
             return;
         }
         string full = _homeless.Count == 0 ? "" : $" Couldn't put away: {string.Join(", ", _homeless.Order().Take(4))}{(_homeless.Count > 4 ? $" and {_homeless.Count - 4} more" : "")}.";
-        world.PostAll($"Unload: done, {(_moved == 1 ? "1 thing" : $"{_moved} things")} put away.{full}");
+        Clan.Post(world, $"Unload: done, {(_moved == 1 ? "1 thing" : $"{_moved} things")} put away.{full}");
         Reset();
     }
 

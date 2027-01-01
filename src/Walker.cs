@@ -1,3 +1,4 @@
+using Unload;
 using System.Numerics;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation;
@@ -27,7 +28,8 @@ sealed class Walker
     public string Why = "";     // for the test log
 
     // Whether my Alarm Bell mod is there and rings: people have a place to be then
-    public static bool Alarm => AppDomain.CurrentDomain.GetData("sivert.alarmbell.ringing") is Func<bool> { } ringing && ringing();
+    public static bool Alarm => AppDomain.CurrentDomain.GetData("sivert.alarmbell.ringing.clan") is Func<int, bool> { } theirs ? theirs(Clan.Faction)
+        : AppDomain.CurrentDomain.GetData("sivert.alarmbell.ringing") is Func<bool> { } ringing && ringing();
 
     public static bool Free(CharacterCold cold) =>
         cold.Medical is not { Incapacitated: true } && cold.InSomething == HeldState.None && cold.Carrying.IsNone && cold.CarriedBy.IsNone && !cold.InCombat;
@@ -40,14 +42,14 @@ sealed class Walker
     // Everyone in those squads, for the menus. The game's menus can't look it up
     public static volatile IReadOnlySet<CharacterId> OnTheirOwn = new HashSet<CharacterId>();
 
-    public static void Note(World world) => OnTheirOwn = world.Squads.All.Where(s => s.Independent && s.Faction == world.Player.Faction).SelectMany(s => s.Members).ToHashSet();
+    public static void Note(World world) => OnTheirOwn = world.Squads.All.Where(s => s.Independent && s.Faction == Clan.Faction).SelectMany(s => s.Members).ToHashSet();
 
     // The player's own people who can do things: no animals, slaves or prisoners
     public static IEnumerable<(int Slot, CharacterId Id, CharacterCold Cold, Vector3 At)> People(World world)
     {
         var table = world.Characters;
         for (int slot = 0; slot < table.HighWater; slot++)
-            if (table.Cold(slot) is { IsPlayer: true, DiedTick: < 0, IsImprisoned: false, Inventory: not null } cold && cold.Faction == world.Player.Faction
+            if (Clan.Ours(world, slot) is { IsPlayer: true, DiedTick: < 0, IsImprisoned: false, Inventory: not null } cold && cold.Faction == Clan.Faction
                 && !SquadRegistry.IsAnimal(cold) && cold.SlaveState == 0 && Led(world, cold))
                 yield return (slot, table.IdOf(slot), cold, table.Next[slot].Position);
     }
