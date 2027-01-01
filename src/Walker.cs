@@ -1,7 +1,9 @@
 using Unload;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation;
+using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Locks;
@@ -54,6 +56,22 @@ sealed class Walker
                 yield return (slot, table.IdOf(slot), cold, table.Next[slot].Position);
     }
 
+    // Where my mods sent someone, the same list for all of them. So a rescuer knows a walk of another mod from an order of the player
+    static readonly ConditionalWeakTable<CharacterCold, StrongBox<Vector3>> Walks = Shared();
+
+    static ConditionalWeakTable<CharacterCold, StrongBox<Vector3>> Shared()
+    {
+        if (AppDomain.CurrentDomain.GetData("sivert.walks") is ConditionalWeakTable<CharacterCold, StrongBox<Vector3>> there) return there;
+        var made = new ConditionalWeakTable<CharacterCold, StrongBox<Vector3>>();
+        AppDomain.CurrentDomain.SetData("sivert.walks", made);
+        return made;
+    }
+
+    public static bool Walked(CharacterCold cold) => cold.OrderQueue.Front is { Row: TaskType.MoveCusOrdered } order && Walks.TryGetValue(cold, out var sent) && Vector3.Distance(order.Point, sent.Value) < 1;
+
+    // Whether they're doing something they were told to. After a load the game keeps those orders in a second list
+    public static bool Ordered(CharacterCold cold) => cold.OrderQueue.Front is not null || cold.Running is { Source: TaskSource.Order } && cold.SecondList.Exists(e => !e.Spent);
+
     bool Ours(CharacterCold cold) => _walking && cold.OrderQueue.Front is { Row: TaskType.MoveCusOrdered } order && Vector3.Distance(order.Point, _sent) < 1;
 
     public void Stop(World world, int slot, CharacterCold cold)
@@ -69,7 +87,7 @@ sealed class Walker
         if ((_spent += StepTicks) > Longest) return Fail(world, slot, cold, "too long");
         bool walking = Ours(cold);
         bool able = Free(cold) || carrying && cold.Medical is not { Incapacitated: true } && cold.CarriedBy.IsNone && !cold.InCombat;
-        if (!able || !walking && cold.OrderQueue.Front is not null) return (_waited += StepTicks) > Patience ? Fail(world, slot, cold, "busy") : Walk.Going;
+        if (!able || !walking && Ordered(cold)) return (_waited += StepTicks) > Patience ? Fail(world, slot, cold, "busy") : Walk.Going;
 
         // A storage can stand on a floor the walking map doesn't have. The game knows where to stand for it, and when that's close enough
         var production = storage is null ? null : world.SystemOf<ProductionSystem>();
@@ -91,6 +109,7 @@ sealed class Walker
         if (walking && Flat(_sent, to) < 150) return Walk.Going;
         if (!walking && _tries++ >= MostTries) return Fail(world, slot, cold, $"no way, {Flat(at, to):0} away, {at.Y - to.Y:0} up");
         (_sent, _walking) = (to, true);
+        Walks.AddOrUpdate(cold, new StrongBox<Vector3>(to));
         world.GiveOrder(world.Characters.IdOf(slot), TaskType.MoveCusOrdered, point: to);
         return Walk.Going;
     }

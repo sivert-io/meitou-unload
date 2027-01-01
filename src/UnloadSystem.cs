@@ -253,11 +253,16 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : IModSav
         var chests = Open(world);
         if (what == Go.Unload)
         {
+            bool busy = false;
             foreach (var p in Walker.People(world))
-                if (chests.Exists(c => Close(c.Site.Position, p.At)) && Loads(world, p.Cold).Count > 0) _errands.Add(new Errand { Who = p.Id });
+            {
+                if (!chests.Exists(c => Close(c.Site.Position, p.At)) || Loads(world, p.Cold).Count == 0) continue;
+                if (Walker.Free(p.Cold) && !Walker.Ordered(p.Cold)) _errands.Add(new Errand { Who = p.Id });
+                else busy = true;
+            }
             if (_errands.Count == 0)
             {
-                Clan.Post(world, "Unload: nobody at home has anything to put away.");
+                Clan.Post(world, busy ? "Unload: whoever has something to put away is busy right now." : "Unload: nobody at home has anything to put away.");
                 return;
             }
         }
@@ -341,6 +346,12 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : IModSav
             case Walk.Going: return false;
             case Walk.Failed:
                 if (TestWhat is { Length: > 0 }) File.AppendAllText(Path.Combine(folder, "failed.txt"), $"{world.Tick - _testStart} {cold.Name} at {at} to {chest.Name} {chest.Site.Position}: {errand.Walker.Why}, order {cold.OrderQueue.Front?.Row}, held {cold.InSomething} carrying {cold.Carrying} fighting {cold.InCombat} down {cold.Medical?.Incapacitated}\n");
+                // Ordered away by you. Somebody tidying up still has other people's things, so they go on later
+                if (errand.Walker.Why == "busy")
+                {
+                    errand.Walker = new Walker();
+                    return !errand.Tidy;
+                }
                 errand.Bad.Add(chest.Site.Id);
                 errand.Target = null;
                 return errand.Bad.Count > 5;
@@ -350,7 +361,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : IModSav
         {
             bool here = Meant(item) is { } meant
                 ? meant.Site.Id == chest.Site.Id
-                : Best(chests, at, item, errand.Bad) is { } best && Rank(chest, item) >= best.Rank;
+                : Best(chests, at, item, errand.Bad) is { } best && Rank(chest, item) >= best.Rank && (!_town.Contains(chest.Site.Id) || _town.Contains(best.Chest.Site.Id));
             if (!here || !Shift(cold.Inventory!, item, chest.Storage, "main")) continue;
             errand.Carry.RemoveAll(m => m.Item == item);
             _moved++;
@@ -442,7 +453,7 @@ sealed class UnloadSystem(PopulationSystem? population, string folder) : IModSav
     void Hand(World world)
     {
         if (_moves.Count == 0 || _errands.Count >= Tidiers) return;
-        var free = Walker.People(world).Where(p => Walker.Free(p.Cold) && p.Cold.OrderQueue.Front is null && !_errands.Exists(e => e.Who == p.Id)).ToList();
+        var free = Walker.People(world).Where(p => Walker.Free(p.Cold) && !Walker.Ordered(p.Cold) && !_errands.Exists(e => e.Who == p.Id)).ToList();
         if (free.Exists(p => p.Cold.Jobs.Count == 0)) free.RemoveAll(p => p.Cold.Jobs.Count > 0);
         while (_moves.Count > 0 && _errands.Count < Tidiers && free.Count > 0)
         {
